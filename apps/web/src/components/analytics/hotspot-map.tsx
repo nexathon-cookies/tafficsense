@@ -153,9 +153,12 @@ export function HotspotMap({
   const toggleFullscreen = useCallback(() => {
     setIsFullscreen((prev) => {
       const next = !prev;
+      if (typeof document !== "undefined") {
+        document.body.style.overflow = next ? "hidden" : "";
+      }
       setTimeout(() => {
         mapRef.current?.resize();
-      }, 150);
+      }, 60);
       return next;
     });
   }, []);
@@ -165,13 +168,21 @@ export function HotspotMap({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isFullscreen) {
         setIsFullscreen(false);
+        if (typeof document !== "undefined") {
+          document.body.style.overflow = "";
+        }
         setTimeout(() => {
           mapRef.current?.resize();
-        }, 150);
+        }, 60);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (typeof document !== "undefined") {
+        document.body.style.overflow = "";
+      }
+    };
   }, [isFullscreen]);
 
   // Window resize observer to ensure canvas always stays sharp
@@ -414,10 +425,10 @@ export function HotspotMap({
         if (e.currentTarget.scrollTop !== 0) e.currentTarget.scrollTop = 0;
         if (e.currentTarget.scrollLeft !== 0) e.currentTarget.scrollLeft = 0;
       }}
-      className={`relative overflow-hidden transition-all duration-300 ${
+      className={`relative overflow-hidden ${
         isFullscreen
-          ? "fixed inset-0 z-50 w-screen h-screen bg-surface-container-lowest m-0 p-0"
-          : `rounded-xl border border-surface-container bg-surface-container-low shadow-sm ${className}`
+          ? "fixed inset-0 z-[9999] w-screen h-screen bg-surface-container-lowest m-0 p-0"
+          : `rounded-[28px] border border-[#E8E2D3] bg-surface-container-low shadow-sm ${className}`
       }`}
     >
       {/* Top Map Control Bar */}
